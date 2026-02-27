@@ -1,0 +1,10 @@
+replicaCount: 50
+image:
+  repository: wordpress
+  tag: php8.1-alpine
+service:
+  type: ClusterIP
+  port: 80
+ingress:
+  enabled: true
+  domain: fns.local

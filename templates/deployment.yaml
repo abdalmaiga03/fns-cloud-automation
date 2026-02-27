@@ -1,0 +1,40 @@
+{{- range $i := until (int .Values.replicaCount) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fns-site-{{ $i }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-{{ $i }}
+  namespace: fns-site-{{ $i }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wp-{{ $i }}
+  template:
+    metadata:
+      labels:
+        app: wp-{{ $i }}
+    spec:
+      containers:
+      - name: wordpress
+        image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+        resources:
+          limits:
+            memory: "48Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wp-service-{{ $i }}
+  namespace: fns-site-{{ $i }}
+spec:
+  ports:
+  - port: 80
+  selector:
+    app: wp-{{ $i }}
+{{- end }}
